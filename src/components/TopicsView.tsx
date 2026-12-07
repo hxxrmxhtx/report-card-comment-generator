@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Download, GripVertical, Plus, Trash2, Upload } from 'lucide-react';
 import type { ClassRoom, ClosingKey, Tone, Topic } from '../types';
 import { CLOSINGS, TONES } from '../data/templates';
+import { SUBJECT_PACKS } from '../data/subjectPacks';
 import { newTopic } from '../utils/factories';
 import { downloadText, readFileText, safeFileName } from '../utils/storage';
 import { parseTopicLines, parseTopicsFile, topicsJson, type TopicFileEntry } from '../utils/topicsIO';
@@ -116,9 +117,43 @@ export function TopicsView({ cls, classes, update }: Props) {
           </Button>
         </form>
 
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <label htmlFor="subject-pack" className="text-xs font-medium text-slate-500">
+            Or start from a subject:
+          </label>
+          <select
+            id="subject-pack"
+            className="min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 shadow-sm"
+            value=""
+            onChange={(e) => {
+              const pack = SUBJECT_PACKS.find((p) => p.id === e.target.value);
+              if (!pack) return;
+              const existing = new Set(cls.topics.map((t) => t.name.toLowerCase()));
+              const fresh = pack.topics.filter((n) => !existing.has(n.toLowerCase()));
+              setTopics((t) => [...t, ...fresh.map((n) => newTopic(n))]);
+              toast(
+                fresh.length
+                  ? `Added ${fresh.length} topic${fresh.length === 1 ? '' : 's'} from ${pack.label}. Rename them or switch off any you haven't covered.`
+                  : 'Those topics are already in your list.',
+              );
+            }}
+          >
+            <option value="">Choose a subject…</option>
+            {(['Any subject', 'Elementary', 'Secondary'] as const).map((g) => (
+              <optgroup key={g} label={g}>
+                {SUBJECT_PACKS.filter((p) => p.group === g).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+
         {cls.topics.length === 0 ? (
           <div className="mt-5 rounded-xl border-2 border-dashed border-slate-200 px-6 py-10 text-center text-sm text-slate-500">
-            No topics yet. Add the first thing your class has learned this term.
+            No topics yet. Type what your class has learned this term, or start from a subject above.
           </div>
         ) : (
           <>

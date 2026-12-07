@@ -80,6 +80,12 @@ The tests (`npm test`) render **every template** in all four pronoun modes and t
 
 To add wording, add another string to the right array in `src/data/templates.ts` and run `npm test`.
 
+### Voice and subjects
+
+- Comments are written in a neutral **third-person** voice. They never say "I", "we", "our", or "you", and they never speak to the student or parent directly. A test enforces this for every template.
+- The wording is **subject-neutral**: "work", "tasks", "class examples and feedback", "lessons", and "class discussions" instead of words like "answers" or "notes". The same comments work for math, language, the arts, phys ed, French, and technology.
+- **Starter topic packs** (`src/data/subjectPacks.ts`) give teachers a one-click list of common strands for each subject, plus the four achievement categories for any subject. Every topic can be renamed or switched off afterwards.
+
 ### How a comment is put together
 
 1. *(Optional)* an opening sentence listing the active topics.

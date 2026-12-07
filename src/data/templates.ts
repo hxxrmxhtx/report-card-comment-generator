@@ -64,22 +64,22 @@ export const CLOSINGS: { id: ClosingKey; label: string }[] = [
 
 export const OPENING: Record<Tone, Template[]> = {
   professional: [
-    'This term, our class has studied {list}.',
-    'Our learning this term has focused on {list}.',
+    'This term, the class has studied {list}.',
+    'Learning this term has focused on {list}.',
     'This reporting period, students explored {list}.',
     'Topics covered so far this term include {list}.',
     'This term, the class has worked on {list}.',
   ],
   warm: [
-    "We've had a busy term exploring {list}!",
-    "This term, we've been learning all about {list}.",
-    'Our class has enjoyed working through {list} this term.',
+    "It has been a busy term exploring {list}!",
+    'This term, the class has been learning all about {list}.',
+    'The class has enjoyed working through {list} this term.',
     "It's been a full term of learning, covering {list}.",
-    'We have had a great time digging into {list} this term.',
+    'The class has had a great time digging into {list} this term.',
   ],
   direct: [
     'This term covered {list}.',
-    'We studied {list} this term.',
+    'The class studied {list} this term.',
     'Topics this term: {list}.',
     'Units covered so far: {list}.',
     'This term focused on {list}.',
@@ -100,8 +100,8 @@ export const OPENING: Record<Tone, Template[]> = {
 export const ACHIEVEMENT: Record<Tone, Record<Band, Template[]>> = {
   professional: {
     strong: [
-      '{Subj} {v:demonstrate|demonstrates} a thorough understanding of {list} and {v:apply|applies} this knowledge accurately.',
-      '{Subj} {v:show|shows} excellent command of {list}, consistently producing clear and accurate work.',
+      '{Subj} {v:demonstrate|demonstrates} a thorough understanding of {list} and {v:apply|applies} this knowledge with skill.',
+      '{Subj} {v:show|shows} excellent command of {list}, consistently producing work of high quality.',
       {
         p: 'In {list}, {subj} {v:work|works} with confidence and {v:communicate|communicates} {pos} thinking clearly.',
         n: 'In {list}, {subj} {v:work|works} with confidence and {v:explain|explains} ideas clearly.',
@@ -116,12 +116,12 @@ export const ACHIEVEMENT: Record<Tone, Record<Band, Template[]>> = {
       '{Subj} {v:demonstrate|demonstrates} a considerable understanding of {list}, with occasional minor errors.',
       {
         p: '{Subj} {v:show|shows} a solid grasp of {list}; careful review of {pos} work will help {obj} reach the next level.',
-        n: '{Subj} {v:show|shows} a solid grasp of {list}, and careful review of completed work will lead to even greater accuracy.',
+        n: '{Subj} {v:show|shows} a solid grasp of {list}, and careful review of completed work will lead to even stronger results.',
       },
-      'In {list}, {subj} {v:work|works} competently and {v:are|is} becoming increasingly accurate.',
+      'In {list}, {subj} {v:work|works} competently and {v:are|is} becoming increasingly consistent.',
       {
-        p: '{Subj} {v:have|has} a good understanding of {list} and {v:are|is} encouraged to check {pos} work carefully to avoid small errors.',
-        n: '{Subj} {v:have|has} a good understanding of {list} and {v:are|is} encouraged to check all work carefully to avoid small errors.',
+        p: '{Subj} {v:have|has} a good understanding of {list} and {v:are|is} encouraged to review {pos} work carefully to catch small errors.',
+        n: '{Subj} {v:have|has} a good understanding of {list} and {v:are|is} encouraged to review all work carefully to catch small errors.',
       },
       '{Subj} {v:apply|applies} the key ideas of {list} effectively and would benefit from attempting more challenging tasks.',
     ],
@@ -131,10 +131,10 @@ export const ACHIEVEMENT: Record<Tone, Record<Band, Template[]>> = {
         n: '{Subj} {v:demonstrate|demonstrates} some understanding of {list}; regular practice will help strengthen skills in {area}.',
       },
       {
-        p: '{Subj} {v:are|is} developing {pos} understanding of {list} and would benefit from reviewing class examples and notes.',
-        n: '{Subj} {v:are|is} developing an understanding of {list} and would benefit from reviewing class examples and notes.',
+        p: '{Subj} {v:are|is} developing {pos} understanding of {list} and would benefit from revisiting class examples and feedback.',
+        n: '{Subj} {v:are|is} developing an understanding of {list} and would benefit from revisiting class examples and feedback.',
       },
-      'In {list}, {subj} can complete familiar tasks but {v:find|finds} it challenging to carry out every step independently; continued practice is recommended.',
+      'In {list}, {subj} can complete familiar tasks but {v:find|finds} it challenging to work through every part independently; continued practice is recommended.',
       '{Subj} {v:have|has} a developing grasp of {list}, and a next step is to practise these skills more consistently.',
       '{Subj} {v:are|is} making progress in {list}; reviewing feedback and correcting errors will help consolidate this learning.',
     ],
@@ -157,14 +157,14 @@ export const ACHIEVEMENT: Record<Tone, Record<Band, Template[]>> = {
         n: "{Subj} {v:have|has} done a wonderful job with {list}, and it's been lovely to see such growing confidence.",
       },
       {
-        p: '{Subj} truly {v:shine|shines} in {list}! {Pos} work is thoughtful, accurate, and a joy to see.',
-        n: '{Subj} truly {v:shine|shines} in {list}, producing work that is thoughtful, accurate, and a joy to see.',
+        p: '{Subj} truly {v:shine|shines} in {list}! {Pos} work is thoughtful, skilful, and a joy to see.',
+        n: '{Subj} truly {v:shine|shines} in {list}, producing work that is thoughtful, skilful, and a joy to see.',
       },
       'It has been a pleasure to watch {objR} tackle {list} with such enthusiasm and skill.',
       '{Subj} {v:have|has} developed a wonderful understanding of {list} and {v:approach|approaches} new challenges with curiosity and confidence.',
       {
-        p: 'I am so proud of the way {subj} {v:have|has} mastered {list}; {pos} hard work really shows.',
-        n: 'I am so proud of the way {subj} {v:have|has} mastered {list}; that hard work really shows.',
+        p: '{Subj} {v:have|has} truly mastered {list}, and {pos} hard work really shows.',
+        n: '{Subj} {v:have|has} truly mastered {list}, and that hard work really shows.',
       },
     ],
     solid: [
@@ -173,44 +173,44 @@ export const ACHIEVEMENT: Record<Tone, Record<Band, Template[]>> = {
         n: '{Subj} {v:have|has} built a solid understanding of {list}, and with a little extra care in checking work, even greater success is within reach.',
       },
       "It's been great to see {objR} grow more confident with {list} as the term has gone on.",
-      '{Subj} {v:are|is} doing well with {list} and {v:are|is} becoming more accurate with every lesson.',
+      '{Subj} {v:are|is} doing well with {list} and {v:are|is} becoming more confident with every lesson.',
       '{Subj} {v:have|has} a good handle on {list} and {v:take|takes} on new challenges in {area} with a positive attitude.',
       {
-        p: '{Subj} {v:understand|understands} {list} well, and small habits like double-checking answers will help {obj} shine even brighter.',
-        n: '{Subj} {v:understand|understands} {list} well, and small habits like double-checking answers will make that understanding shine even brighter.',
+        p: '{Subj} {v:understand|understands} {list} well, and small habits like reviewing work before handing it in will help {obj} shine even brighter.',
+        n: '{Subj} {v:understand|understands} {list} well, and small habits like reviewing work before handing it in will make that understanding shine even brighter.',
       },
     ],
     developing: [
       {
-        p: "{Subj} {v:are|is} working hard to build {pos} understanding of {list}, and I'm confident that steady practice will help it all click.",
-        n: "{Subj} {v:are|is} working hard to build an understanding of {list}, and I'm confident that steady practice will help it all click.",
+        p: '{Subj} {v:are|is} working hard to build {pos} understanding of {list}, and steady practice will help it all click.',
+        n: '{Subj} {v:are|is} working hard to build an understanding of {list}, and steady practice will help it all click.',
       },
-      '{Subj} {v:have|has} made a good start with {list}; reviewing class examples at home would be a great next step.',
+      '{Subj} {v:have|has} made a good start with {list}; revisiting class examples and feedback would be a great next step.',
       {
         p: '{Subj} {v:are|is} growing in {list}, and every bit of practice is helping {obj} feel more comfortable with {area}.',
         n: '{Subj} {v:are|is} growing in {list}, and every bit of practice is building comfort and confidence with {area}.',
       },
       {
-        p: 'I can see {objR} putting real effort into {list}; with continued practice, {pos} skills will keep getting stronger.',
-        n: 'I can see {objR} putting real effort into {list}; with continued practice, these skills will keep getting stronger.',
+        p: '{Subj} {v:are|is} putting real effort into {list}; with continued practice, {pos} skills will keep getting stronger.',
+        n: '{Subj} {v:are|is} putting real effort into {list}; with continued practice, these skills will keep getting stronger.',
       },
       {
-        p: '{Subj} {v:are|is} on {pos} way with {list}, and I encourage {obj} to keep practising because the progress is real.',
+        p: '{Subj} {v:are|is} well on {pos} way with {list}, and continued practice will keep that progress going.',
         n: '{Subj} {v:are|is} making steady progress with {list}, and continued practice will keep that progress going.',
       },
     ],
     support: [
       {
-        p: "{Subj} {v:are|is} finding {list} tricky right now, and I'd love to work through {area} with {obj} during extra help.",
+        p: '{Subj} {v:are|is} finding {list} tricky right now, and extra help sessions would be a great way for {obj} to work through {area}.',
         n: '{Subj} {v:are|is} finding {list} tricky right now, and extra help sessions would be a wonderful way to work through {area} together.',
       },
       {
-        p: '{Subj} {v:are|is} still building confidence with {list}; with some extra support and practice, I know {sub} can get there.',
+        p: '{Subj} {v:are|is} still building confidence with {list}; with some extra support and practice, {sub} can get there.',
         n: '{Subj} {v:are|is} still building confidence with {list}; with some extra support and practice, real progress is within reach.',
       },
       'This term has brought some challenges in {list} for {objR}, and regular check-ins together will help build a stronger foundation.',
-      "{Subj} {v:need|needs} a bit more support with {list}, and I'm here to help; extra help sessions would make a real difference.",
-      'I know {subj} can grow in {list} with extra practice and support, and I look forward to helping along the way.',
+      '{Subj} {v:need|needs} a bit more support with {list}, and extra help sessions would make a real difference.',
+      'With extra practice and support, {subj} can continue to grow in {list}.',
     ],
   },
 
@@ -218,13 +218,13 @@ export const ACHIEVEMENT: Record<Tone, Record<Band, Template[]>> = {
     strong: [
       '{Subj} {v:are|is} strong in {list}.',
       '{Subj} {v:have|has} a thorough understanding of {list}.',
-      '{Subj} {v:excel|excels} in {list} and {v:produce|produces} accurate work.',
+      '{Subj} {v:excel|excels} in {list} and {v:produce|produces} high-quality work.',
       '{Subj} {v:show|shows} excellent skills in {list}.',
-      '{Subj} {v:handle|handles} {list} accurately and independently.',
+      '{Subj} {v:handle|handles} {list} skilfully and independently.',
     ],
     solid: [
       '{Subj} {v:are|is} capable in {list} but {v:make|makes} occasional errors.',
-      '{Subj} {v:have|has} a good understanding of {list}; checking work carefully will improve accuracy.',
+      '{Subj} {v:have|has} a good understanding of {list}; reviewing work carefully will strengthen results.',
       '{Subj} {v:do|does} well in {list} and should now try more challenging tasks.',
       '{Subj} {v:understand|understands} {list} well, with minor errors.',
       '{Subj} {v:show|shows} solid skills in {list}.',
@@ -232,7 +232,7 @@ export const ACHIEVEMENT: Record<Tone, Record<Band, Template[]>> = {
     developing: [
       '{Subj} {v:are|is} developing skills in {list} and {v:need|needs} more practice.',
       '{Subj} {v:have|has} some understanding of {list}; regular practice is needed.',
-      '{Subj} {v:find|finds} parts of {list} difficult and should review class notes and examples.',
+      '{Subj} {v:find|finds} parts of {list} difficult and should revisit class examples and feedback.',
       '{Subj} {v:need|needs} more consistent practice with {list}.',
       'In {list}, {subj} can complete basic tasks but {v:make|makes} errors on more complex work.',
     ],
@@ -258,7 +258,7 @@ export const ACHIEVEMENT: Record<Tone, Record<Band, Template[]>> = {
       '{Subj} {v:understand|understands} {list} well.',
       '{Subj} {v:do|does} solid work in {list}.',
       '{Subj} {v:show|shows} good skill in {list}.',
-      '{Subj} {v:are|is} accurate in {list}, with minor errors.',
+      '{Subj} {v:are|is} consistent in {list}, with minor errors.',
     ],
     developing: [
       '{Subj} {v:are|is} developing in {list}.',
@@ -304,8 +304,8 @@ export const LEARNING_SKILLS: LearningSkillDef[] = [
     label: 'Responsibility',
     noun: 'responsibility',
     E: '{v:take|takes} full responsibility for completing work on time',
-    G: '{v:complete|completes} most assignments on time',
-    S: 'submit assignments on time more consistently',
+    G: '{v:complete|completes} most tasks on time',
+    S: 'complete tasks on time more consistently',
     N: 'come to class prepared with completed work',
     short: 'submit work on time',
   },
@@ -314,9 +314,9 @@ export const LEARNING_SKILLS: LearningSkillDef[] = [
     abbr: 'Org',
     label: 'Organization',
     noun: 'organization',
-    E: '{v:keep|keeps} notes and materials exceptionally well organized',
+    E: '{v:keep|keeps} work and materials exceptionally well organized',
     G: '{v:keep|keeps} work well organized',
-    S: 'keep notes more organized',
+    S: 'keep work and materials more organized',
     N: 'use a planner to keep track of materials and deadlines',
     short: 'stay organized',
   },
@@ -377,10 +377,10 @@ export const LS_STRENGTHS: Record<Tone, Template[]> = {
   ],
   warm: [
     'In class, {subj} {strengths}, which is wonderful to see.',
-    "I've really appreciated how {subj} {strengths}.",
+    'It is wonderful to see how {subj} {strengths}.',
     "It's been a pleasure to see how {subj} {strengths}.",
     '{Subj} {strengths}, and that sets a great example for the class.',
-    'One of the things I enjoy most is how {subj} {strengths}.',
+    'A real strength is the way {subj} {strengths}.',
   ],
   direct: [
     '{Subj} {strengths}.',
@@ -408,11 +408,11 @@ export const LS_NEXT: Record<Tone, Template[]> = {
     'A next step for {objR} is to {nexts}.',
   ],
   warm: [
-    "As a next step, I'd love to see {objR} {nexts}.",
+    'As a next step, {subj} can work to {nexts}.',
     '{Subj} can keep growing by making an effort to {nexts}.',
     'A great goal for next term would be for {objR} to {nexts}.',
-    'I encourage {objR} to {nexts}; small changes here will make a big difference.',
-    "Going forward, I'd love for {objR} to {nexts}.",
+    '{Subj} {v:are|is} encouraged to {nexts}; small changes here will make a big difference.',
+    'Going forward, a great goal for {objR} is to {nexts}.',
   ],
   direct: [
     '{Subj} {v:need|needs} to {nexts}.',
@@ -467,8 +467,8 @@ export const ATTENDANCE: Record<Tone, Record<AttendanceKey, Template[]>> = {
     ],
     frequent: [
       {
-        p: '{Subj} {v:have|has} missed a significant amount of class time, which has limited {pos} opportunities to learn and practise new material.',
-        n: '{Subj} {v:have|has} missed a significant amount of class time, which has limited opportunities to learn and practise new material.',
+        p: '{Subj} {v:have|has} missed a significant amount of class time, which has limited {pos} opportunities to learn and practise new skills.',
+        n: '{Subj} {v:have|has} missed a significant amount of class time, which has limited opportunities to learn and practise new skills.',
       },
       'Frequent absences have affected progress this term, and regular attendance is essential going forward.',
       'Regular attendance is essential for continued progress, and frequent absences this term have made it difficult for {objR} to keep pace.',
@@ -477,18 +477,18 @@ export const ATTENDANCE: Record<Tone, Record<AttendanceKey, Template[]>> = {
   warm: {
     consistent: [
       '{Subj} {v:are|is} here and ready to learn every day, and that consistency really pays off.',
-      'I appreciate how reliably {subj} {v:attend|attends} class; it makes a real difference.',
+      '{Subj} {v:attend|attends} class reliably, and it makes a real difference.',
       "It's wonderful to have {objR} in class so consistently.",
     ],
     occasional: [
-      "We've missed {objR} on a few days this term, and being here every day will help keep the momentum going.",
-      'A few absences and late arrivals have made it harder to keep up at times, and I know {subj} will benefit from being here every day.',
-      'Being in class a little more consistently will help {objR} stay connected with everything we are learning.',
+      '{Subj} {v:have|has} missed a few days this term, and being in class every day will help keep the momentum going.',
+      'A few absences and late arrivals have made it harder to keep up at times, and {subj} will benefit from being in class every day.',
+      'Being in class a little more consistently will help {objR} stay connected with everything the class is learning.',
     ],
     frequent: [
-      'We have missed {objR} quite a bit this term, and those absences have made it harder to keep up; being here more often will make a big difference.',
-      "Frequent absences have made it tough to keep up with new material, and I'd love to see {objR} in class more regularly.",
-      'Attending class more regularly will help {objR} feel more confident and connected to our learning.',
+      '{Subj} {v:have|has} missed quite a bit of class this term, and those absences have made it harder to keep up; attending more often will make a big difference.',
+      'Frequent absences have made it tough to keep up with new learning, and attending more regularly will help {objR} catch up.',
+      'Attending class more regularly will help {objR} feel more confident and connected to the learning.',
     ],
   },
   direct: {
@@ -539,24 +539,24 @@ export const PARTICIPATION: Record<Tone, Record<ParticipationKey, Template[]>> =
   warm: {
     active: [
       {
-        p: '{Subj} {v:bring|brings} great energy to our class discussions, and I always enjoy hearing {pos} ideas.',
-        n: '{Subj} {v:bring|brings} great energy to our class discussions, and I always enjoy hearing those ideas.',
+        p: '{Subj} {v:bring|brings} great energy to class discussions, and {pos} ideas are always a highlight.',
+        n: '{Subj} {v:bring|brings} great energy to class discussions and shares ideas that are always a highlight.',
       },
-      'I love how readily {subj} {v:jump|jumps} into discussions and {v:share|shares} ideas with the class.',
+      '{Subj} readily {v:jump|jumps} into discussions and {v:share|shares} ideas with the class.',
       'Class discussions are richer thanks to the thoughtful contributions {subj} {v:make|makes}.',
     ],
     listener: [
       {
-        p: "{Subj} {v:are|is} a thoughtful listener, and I'd love to hear {pos} ideas more often, since those ideas are always worth hearing.",
-        n: "{Subj} {v:are|is} a thoughtful listener, and I'd love to hear more of those insightful ideas shared aloud.",
+        p: '{Subj} {v:are|is} a thoughtful listener, and sharing {pos} ideas more often would be wonderful, since they are always worth hearing.',
+        n: '{Subj} {v:are|is} a thoughtful listener, and those insightful ideas deserve to be shared aloud more often.',
       },
-      'When {subj} {v:share|shares}, the ideas are insightful, and I encourage more frequent contributions to our discussions.',
-      '{Subj} {v:listen|listens} so carefully in class, and I hope to hear even more great ideas shared aloud.',
+      'When {subj} {v:share|shares}, the ideas are insightful, and more frequent contributions to class discussions are encouraged.',
+      '{Subj} {v:listen|listens} carefully in class, and sharing more of those great ideas aloud is a wonderful next step.',
     ],
     encourage: [
-      "I'd love to hear {objR} share ideas more often during class, since every voice adds something to our discussions.",
+      'Sharing ideas more often during class is a great goal for {objR}, since every voice adds something to class discussions.',
       'Participating a little more in discussions will help {objR} build confidence, and every contribution is welcome.',
-      'I encourage {objR} to speak up more in class; those ideas deserve to be heard.',
+      '{Subj} {v:are|is} encouraged to speak up more in class; those ideas deserve to be heard.',
     ],
   },
   direct: {
@@ -588,7 +588,7 @@ export const ENGAGEMENT: Record<Tone, Record<EngagementKey, Template[]>> = {
     engaged: [
       '{Subj} {v:are|is} highly engaged in learning and {v:demonstrate|demonstrates} genuine curiosity.',
       '{Subj} {v:approach|approaches} learning with enthusiasm and sustained focus.',
-      '{Subj} {v:show|shows} a strong interest in the material and consistently {v:seek|seeks} to deepen understanding.',
+      '{Subj} {v:show|shows} a strong interest in the learning and consistently {v:seek|seeks} to deepen understanding.',
     ],
     ontask: [
       '{Subj} consistently {v:remain|remains} focused and on task during lessons.',
@@ -609,13 +609,13 @@ export const ENGAGEMENT: Record<Tone, Record<EngagementKey, Template[]>> = {
     ],
     ontask: [
       '{Subj} {v:do|does} a great job of staying focused and on task during lessons.',
-      'I appreciate how reliably {subj} {v:stay|stays} on task in class.',
+      '{Subj} reliably {v:stay|stays} on task in class.',
       '{Subj} {v:settle|settles} into tasks quickly and {v:stay|stays} focused.',
     ],
     redirect: [
       'With a few gentle reminders, {subj} can get back on track, and building that focus independently will be a great goal.',
-      "Staying focused can be tricky at times, and I'm working with {objR} on strategies to stay on task.",
-      'Building focus during lessons is a great goal, and I know {subj} can do it with a little practice.',
+      'Staying focused can be tricky at times, and using strategies to stay on task will help {objR} make the most of class time.',
+      'Building focus during lessons is a great goal, and with a little practice {subj} can get there.',
     ],
   },
   direct: {
@@ -637,14 +637,14 @@ export const ENGAGEMENT: Record<Tone, Record<EngagementKey, Template[]>> = {
 export const CLOSING_TEXT: Record<Tone, Record<Exclude<ClosingKey, 'none'>, Template[]>> = {
   professional: {
     ahead: [
-      'I look forward to seeing {objR} continue to succeed next term.',
-      'I look forward to working with {objR} next term.',
-      'I am confident {subj} will build on this progress next term.',
+      '{Subj} {v:are|is} well positioned for continued success next term.',
+      'Continued effort will support further success next term.',
+      '{Subj} can build on this progress next term.',
     ],
     keepup: [
       '{Subj} should continue to work with the same dedication.',
-      'Keep up the excellent work, {Name}.',
-      'I encourage {objR} to maintain this excellent effort.',
+      '{Subj} {v:are|is} encouraged to keep up the excellent work.',
+      'Maintaining this excellent effort will serve {objR} well.',
     ],
     growth: [
       'With continued practice and effort, {subj} will continue to make steady progress.',
@@ -652,50 +652,50 @@ export const CLOSING_TEXT: Record<Tone, Record<Exclude<ClosingKey, 'none'>, Temp
       'Ongoing review and practice will help {objR} continue to grow.',
     ],
     help: [
-      'I encourage {objR} to attend extra help sessions and to check in whenever clarification is needed.',
-      'Extra help is available, and I encourage {objR} to make use of it.',
-      'Please feel free to contact me with any questions about this report.',
+      '{Subj} {v:are|is} encouraged to attend extra help sessions and to ask for clarification whenever needed.',
+      'Extra help is available, and {subj} {v:are|is} encouraged to make use of it.',
+      'Regular use of extra help will support continued progress.',
     ],
     pleasure: [
       '{Subj} {v:are|is} a pleasure to have in class.',
       'It is a pleasure to teach {objR}.',
-      '{Subj} {v:are|is} a valued member of our class.',
+      '{Subj} {v:are|is} a valued member of the class.',
     ],
   },
   warm: {
     ahead: [
-      "I can't wait to see what {subj} will accomplish next term!",
-      "I'm excited to keep learning with {objR} next term!",
-      "Here's to an even better term ahead, {Name}!",
+      'Exciting things are ahead for {objR} next term!',
+      '{Subj} {v:are|is} set up for a great term ahead!',
+      'Here is to an even better term ahead for {objR}!',
     ],
-    keepup: ['Keep up the great work, {Name}!', 'Keep shining, {Name}!', "Keep up the fantastic effort, {Name}; I'm so proud of you!"],
+    keepup: ['{Subj} should be proud of this great work!', '{Subj} {v:are|is} encouraged to keep shining!', '{Subj} {v:have|has} put in fantastic effort this term and should keep it up!'],
     growth: [
-      'With continued practice, I know {subj} will keep growing!',
-      "Every bit of practice counts, and I'm excited to watch {objR} keep growing.",
-      'Keep practising, {Name}, because great things are ahead!',
+      'With continued practice, {subj} will keep growing!',
+      'Every bit of practice counts, and {subj} {v:are|is} on a great path of growth.',
+      'With continued practice, great things are ahead for {objR}!',
     ],
     help: [
-      "My door is always open, and I'd love to see {objR} at extra help!",
-      "Please don't hesitate to reach out; I'm always happy to help.",
-      'I encourage {objR} to come see me anytime for extra support.',
+      'Extra help is always available, and it would be a great support for {objR}!',
+      'Reaching out for help whenever something is unclear will make a big difference.',
+      '{Subj} {v:are|is} encouraged to seek extra support anytime it is needed.',
     ],
     pleasure: [
       '{Subj} {v:are|is} an absolute pleasure to have in class!',
-      'It is a joy to teach {objR}; thank you for a wonderful term!',
-      'Our class is lucky to have {objR}!',
+      '{Subj} {v:have|has} been a joy to have in class this term!',
+      '{Subj} {v:are|is} a wonderful part of the class!',
     ],
   },
   direct: {
-    ahead: ['I expect continued progress next term.', 'Next term, {subj} should build on this progress.', 'I look forward to next term.'],
-    keepup: ['Keep up the good work.', 'Keep it up, {Name}.', 'Continue this level of effort.'],
+    ahead: ['Continued progress is expected next term.', 'Next term, {subj} should build on this progress.', '{Subj} {v:are|is} ready for next term.'],
+    keepup: ['{Subj} should keep up the good work.', '{Subj} should continue this level of effort.', 'This level of effort should continue.'],
     growth: ['Regular practice is needed to keep improving.', '{Subj} should continue to practise regularly.', 'Continued effort and practice will lead to improvement.'],
-    help: ['{Subj} should attend extra help.', 'Extra help is available and recommended.', 'Please contact me with any questions.'],
+    help: ['{Subj} should attend extra help.', 'Extra help is available and recommended.', 'Regular extra help is recommended.'],
     pleasure: ['{Subj} {v:are|is} a pleasure to have in class.', '{Subj} {v:are|is} a positive presence in class.', '{Subj} {v:contribute|contributes} positively to the class.'],
   },
   concise: {
     ahead: ['Best wishes for next term.', 'Continued progress expected next term.', 'Looking forward to next term.'],
-    keepup: ['Keep up the great work!', 'Well done!', 'Keep it up!'],
-    growth: ['Continued practice will help.', 'Keep practising.', 'Regular practice recommended.'],
+    keepup: ['Excellent effort this term.', 'Strong work overall.', 'Consistently strong effort.'],
+    growth: ['Continued practice will help.', 'Ongoing practice recommended.', 'Regular practice recommended.'],
     help: ['Extra help recommended.', 'Extra help is available.', 'Please check in for help.'],
     pleasure: ['A pleasure to teach.', 'A pleasure to have in class.', 'Great to have in class.'],
   },
