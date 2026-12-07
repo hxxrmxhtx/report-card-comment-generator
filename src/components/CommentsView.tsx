@@ -3,7 +3,7 @@ import { Check, ClipboardCopy, FileSpreadsheet, Pencil, Printer, RotateCcw, Shuf
 import type { ClassRoom, Student } from '../types';
 import { TONES } from '../data/templates';
 import { PRONOUN_LABELS } from '../utils/grammar';
-import { finalComment, fullName, generateComment, resolveTone } from '../utils/commentGenerator';
+import { finalComment, fullName, generateComment, resolveTone, shuffleStudent } from '../utils/commentGenerator';
 import { EndingToneDropdowns } from './StudentControls';
 import { Button, Card, copyToClipboard, cx, inputCls, Select, useToast } from './ui';
 
@@ -102,7 +102,7 @@ export function CommentsView({ cls, update, updateStudent, goToRoster }: Props) 
           <Button onClick={() => window.print()}>
             <Printer size={16} /> Print / Save PDF
           </Button>
-          <div className="ml-auto flex items-center gap-1 text-xs">
+          <div className="ml-auto flex flex-wrap items-center gap-1 text-xs">
             {(
               [
                 ['all', `All (${rows.length})`],
@@ -116,7 +116,7 @@ export function CommentsView({ cls, update, updateStudent, goToRoster }: Props) 
                 aria-pressed={filter === k}
                 onClick={() => setFilter(k)}
                 className={cx(
-                  'rounded-full px-2.5 py-1 font-medium',
+                  'whitespace-nowrap rounded-full px-2.5 py-1 font-medium',
                   filter === k ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100',
                   k === 'over' && overCount > 0 && filter !== k && 'text-rose-600',
                 )}
@@ -161,6 +161,7 @@ function CommentCard({
   const [editing, setEditing] = useState(false);
   const patch = (p: Partial<Student>) => updateStudent(s.id, (st) => ({ ...st, ...p }));
   const edited = s.editedComment !== null;
+  const shuffle = () => shuffleStudent(cls, s, patch, toast);
   const len = text.length;
   const over = cls.charLimit ? len > cls.charLimit : false;
   const near = cls.charLimit ? !over && !(shortened && !edited) && len > cls.charLimit * 0.9 : false;
@@ -248,7 +249,7 @@ function CommentCard({
       <footer className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-slate-100 pt-3">
         <EndingToneDropdowns cls={cls} student={s} onChange={patch} compact />
         <div className="flex flex-wrap gap-1.5">
-          <Button size="sm" variant="ghost" onClick={() => patch({ seed: s.seed + 1 })} disabled={edited || !genText} title="Try different wording">
+          <Button size="sm" variant="ghost" onClick={() => shuffle()} disabled={edited || !genText} title="Try different wording">
             <Shuffle size={14} /> Shuffle
           </Button>
           {edited ? (

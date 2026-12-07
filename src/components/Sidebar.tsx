@@ -75,7 +75,7 @@ export function Sidebar({ classes, activeId, onSelect, onCreate, onRename, onDup
                     active ? 'bg-indigo-50 font-semibold text-indigo-900' : 'text-slate-700 hover:bg-slate-50',
                   )}
                 >
-                  <span className="truncate">{c.name}</span>
+                  <span className={cx('truncate', !c.name.trim() && 'italic text-slate-400')}>{c.name.trim() || 'Untitled class'}</span>
                   <span className={cx('shrink-0 rounded-full px-1.5 text-xs tabular-nums group-hover:opacity-0 group-focus-within:opacity-0', active ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500')}>
                     {c.students.length}
                   </span>

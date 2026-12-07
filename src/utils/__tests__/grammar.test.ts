@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createContext, oxfordJoin, render, renderString } from '../grammar';
+import { createContext, joinTopics, oxfordJoin, render, renderString } from '../grammar';
 import type { Pronoun } from '../../types';
 import { ACHIEVEMENT } from '../../data/templates';
 import { PRONOUN_WORDS, PRONOUNS, VARS, agreementError, allTemplateStrings, allTemplates } from './testUtils';
@@ -35,6 +35,9 @@ describe('grammar engine basics', () => {
     expect(oxfordJoin(['a'])).toBe('a');
     expect(oxfordJoin(['a', 'b'])).toBe('a and b');
     expect(oxfordJoin(['a', 'b', 'c'])).toBe('a, b, and c');
+    expect(joinTopics(['domain and range', 'inverse functions'])).toBe('domain and range, as well as inverse functions');
+    expect(joinTopics(['domain and range', 'graphs', 'growth and decay'])).toBe('domain and range, graphs, as well as growth and decay');
+    expect(joinTopics(['graphs', 'tables'])).toBe('graphs and tables');
   });
 });
 

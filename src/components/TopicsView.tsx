@@ -164,6 +164,7 @@ export function TopicsView({ cls, classes, update }: Props) {
                       !t.active && 'text-slate-400 line-through decoration-slate-300',
                     )}
                     value={t.name}
+                    placeholder="Type a topic name (blank topics are left out)"
                     aria-label={`Topic ${i + 1} name`}
                     onChange={(e) => setTopics((ts) => ts.map((x) => (x.id === t.id ? { ...x, name: e.target.value.replace(/[{}]/g, '') } : x)))}
                   />
@@ -314,7 +315,10 @@ export function TopicsView({ cls, classes, update }: Props) {
                   aria-label="Custom character limit"
                   className={cx(inputCls, 'w-28')}
                   value={cls.charLimit ?? ''}
-                  onChange={(e) => update((c) => ({ ...c, charLimit: e.target.value ? Math.max(1, Number(e.target.value)) : null }))}
+                  onChange={(e) => update((c) => ({ ...c, charLimit: e.target.value ? Math.max(1, Math.floor(Number(e.target.value)) || 1) : null }))}
+                  onBlur={() => {
+                    if (!cls.charLimit) setCustomLimit(false);
+                  }}
                 />
               )}
             </div>

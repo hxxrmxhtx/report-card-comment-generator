@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Download, HelpCircle, ListChecks, MessageSquareText, PanelLeftOpen, Plus, ShieldCheck, Sparkles, Upload, Users } from 'lucide-react';
 import { useWorkspace } from './state/useWorkspace';
 import { Sidebar } from './components/Sidebar';
@@ -22,15 +22,32 @@ export default function App() {
   const { ws, setWs, active, updateClass, updateStudent, saveFailed } = useWorkspace();
   const toast = useToast();
   const [view, setView] = useState<View>('topics');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const narrowQuery = '(max-width: 767px)';
+  const [narrow, setNarrow] = useState(() => window.matchMedia(narrowQuery).matches);
+  const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia(narrowQuery).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(narrowQuery);
+    const on = () => {
+      setNarrow(mq.matches);
+      setSidebarOpen(!mq.matches);
+    };
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  /** On phones the class list is a drawer: close it after choosing. */
+  const closeIfNarrow = () => narrow && setSidebarOpen(false);
   const [restore, setRestore] = useState<BackupSummary | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const restoreRef = useRef<HTMLInputElement>(null);
 
-  const select = (id: string) => setWs((w) => ({ ...w, activeClassId: id }));
+  const select = (id: string) => {
+    setWs((w) => ({ ...w, activeClassId: id }));
+    closeIfNarrow();
+  };
   const addClass = (c: ClassRoom, goTo: View = 'topics') => {
     setWs((w) => ({ ...w, classes: [...w.classes, c], activeClassId: c.id }));
     setView(goTo);
+    closeIfNarrow();
   };
 
   const deleteClass = (id: string) => {
@@ -108,7 +125,11 @@ export default function App() {
       </header>
 
       <div className="flex min-h-0 flex-1 print:block">
+        {sidebarOpen && narrow && (
+          <div className="fixed inset-0 z-30 bg-slate-900/40 print:hidden" onClick={() => setSidebarOpen(false)} aria-hidden />
+        )}
         {sidebarOpen && (
+          <div className={narrow ? 'fixed inset-y-0 left-0 z-40 shadow-2xl print:hidden' : 'contents'}>
           <Sidebar
             classes={ws.classes}
             activeId={active?.id ?? null}
@@ -126,6 +147,7 @@ export default function App() {
             onLoadDemo={() => addClass(demoClass(), 'comments')}
             onCollapse={() => setSidebarOpen(false)}
           />
+          </div>
         )}
 
         <main className="min-w-0 flex-1 overflow-y-auto print:overflow-visible">
@@ -135,16 +157,18 @@ export default function App() {
             <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6 print:hidden">
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 {!sidebarOpen && (
-                  <Button size="sm" variant="ghost" onClick={() => setSidebarOpen(true)}>
+                  <Button size="sm" variant={narrow ? 'secondary' : 'ghost'} onClick={() => setSidebarOpen(true)}>
                     <PanelLeftOpen size={16} /> Classes
                   </Button>
                 )}
-                <h2 className="mr-2 truncate text-xl font-semibold text-slate-900">{active.name}</h2>
+                <h2 className="mr-2 truncate text-xl font-semibold text-slate-900">{active.name.trim() || 'Untitled class'}</h2>
                 <nav className="flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" aria-label="Views">
                   {VIEWS.map(({ id, label, icon: Icon }) => (
                     <button
                       key={id}
                       aria-current={view === id ? 'page' : undefined}
+                      aria-label={label}
+                      title={label}
                       onClick={() => setView(id)}
                       className={cx(
                         'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',

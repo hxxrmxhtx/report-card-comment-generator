@@ -13,7 +13,7 @@ import {
   PARTICIPATION,
   type Band,
 } from '../data/templates';
-import { createContext, oxfordJoin, polish, render, sanitizeText, tidySentence, type Template } from './grammar';
+import { createContext, joinTopics, oxfordJoin, polish, render, sanitizeText, tidySentence, type Template } from './grammar';
 
 export interface GeneratedComment {
   text: string;
@@ -111,14 +111,48 @@ const LEVELS_OF_SQUEEZE: Partial<Plan>[] = [
  * a seeded pick between the two shortest variants, then the very shortest, so
  * Shuffle still changes the wording of comments that were shortened to fit.
  */
-const MIXES = 6;
-const SQUEEZE: Partial<Plan>[] = LEVELS_OF_SQUEEZE.flatMap((l, i) => [
-  ...(i > 0 ? [{ ...l, shortest: 0 as const }] : []),
-  ...Array.from({ length: MIXES }, (_, mix) => ({ ...l, shortest: 1 as const, mix })),
-  { ...l, shortest: 2 as const },
-]);
+const MIXES = 12;
+
+/** A seed-dependent order of the 11 comment parts, so each shuffle tries a different part first. */
+function partOrder(seed: number): number[] {
+  const order = Array.from({ length: 11 }, (_, i) => i);
+  let x = (seed * 2654435761 + 12345) >>> 0;
+  for (let i = order.length - 1; i > 0; i--) {
+    x = (x * 1664525 + 1013904223) >>> 0;
+    const j = x % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+const SQUEEZE: Partial<Plan>[] = [
+  // Shuffleable wording at every level first…
+  ...LEVELS_OF_SQUEEZE.flatMap((l, i) => [
+    ...(i > 0 ? [{ ...l, shortest: 0 as const }] : []),
+    ...Array.from({ length: MIXES }, (_, mix) => ({ ...l, shortest: 1 as const, mix })),
+  ]),
+  // …then the single shortest wording, only if nothing else fits.
+  ...LEVELS_OF_SQUEEZE.map((l) => ({ ...l, shortest: 2 as const })),
+];
+
+/*
+ * Cache: a student's comment only changes when that student or the class
+ * settings change, so typing in one comment doesn't rebuild the whole class.
+ */
+const cache = new WeakMap<Student, { sig: string; result: GeneratedComment }>();
+const classSig = (c: ClassRoom) =>
+  JSON.stringify([c.topics, c.defaultTone, c.defaultClosing, c.charLimit, c.autoFit, c.includeTopicSummary, c.useLearningSkills]);
 
 export function generateComment(c: ClassRoom, s: Student, opts: GenerateOptions = {}): GeneratedComment {
+  if (opts.strict || opts.ignoreLimit) return generateUncached(c, s, opts);
+  const sig = classSig(c);
+  const hit = cache.get(s);
+  if (hit && hit.sig === sig) return hit.result;
+  const result = generateUncached(c, s, opts);
+  cache.set(s, { sig, result });
+  return result;
+}
+
+function generateUncached(c: ClassRoom, s: Student, opts: GenerateOptions): GeneratedComment {
   const first = build(c, s, FULL, opts);
   const limit = c.charLimit;
   if (opts.ignoreLimit || !limit || !c.autoFit || first.empty || first.text.length <= limit) return first;
@@ -141,6 +175,7 @@ function build(c: ClassRoom, s: Student, plan: Plan, opts: GenerateOptions): Gen
   const seed = s.seed;
   const out: string[] = [];
   const say = (t: Template, vars: Record<string, string> = {}) => out.push(render(t, ctx, vars));
+  let callNo = 0;
   /** Pick a variant: the seeded one normally, or the shortest when squeezing. */
   const choose = (arr: Template[], offset: number, vars: Record<string, string> = {}): Template => {
     if (plan.shortest === 0) return pick(arr, seed, offset);
@@ -151,8 +186,12 @@ function build(c: ClassRoom, s: Student, plan: Plan, opts: GenerateOptions): Gen
     // Each mix lets a different subset of parts use their second-shortest
     // variant, chosen by the seed, so shuffling still varies tight comments.
     const mix = plan.mix ?? 0;
-    const useSeed = mix === 0 || ((seed + offset * 3 + mix) % 2 === 0 && mix % 2 === 1) || ((offset + mix) % 3 === 0 && mix % 2 === 0);
-    return useSeed ? pick(byLength.slice(0, 2), seed, offset).t : byLength[0].t;
+    // mix 0: every part may use its second-shortest wording; mix k: only one
+    // part does (which one depends on the seed), the rest use the shortest.
+    if (mix === 0) return pick(byLength.slice(0, 2), seed, offset).t;
+    // Vary one sentence that is actually in this comment (counted in order).
+    const call = callNo++;
+    return partOrder(seed)[(mix - 1) % 11] === call ? byLength[1].t : byLength[0].t;
   };
   const sayPick = (arr: Template[], offset: number, vars: Record<string, string> = {}) => say(choose(arr, offset, vars), vars);
 
@@ -205,7 +244,7 @@ function build(c: ClassRoom, s: Student, plan: Plan, opts: GenerateOptions): Gen
   // ---- Opening -------------------------------------------------------
   if (plan.opening && c.includeTopicSummary && topics.length > 0) {
     sayPick(OPENING[T('opening')], OFFSET.opening, {
-      list: oxfordJoin(topics.map((t) => sanitizeText(t.name))),
+      list: joinTopics(topics.map((t) => sanitizeText(t.name))),
     });
   }
 
@@ -215,7 +254,7 @@ function build(c: ClassRoom, s: Student, plan: Plan, opts: GenerateOptions): Gen
     if (!names.length) continue;
     const many = names.length > 1;
     sayPick(ACHIEVEMENT[T(band)][band], OFFSET[band], {
-      list: oxfordJoin(names),
+      list: joinTopics(names),
       area: many ? 'these areas' : 'this area',
       Area: many ? 'These areas' : 'This area',
     });
@@ -254,4 +293,24 @@ export function finalComment(c: ClassRoom, s: Student): string {
   if (s.editedComment !== null) return s.editedComment;
   const g = generateComment(c, s);
   return g.empty ? '' : g.text;
+}
+
+/**
+ * Move a student to the next wording. If the character limit leaves room for
+ * only one wording, try a few more and say so if none differ.
+ */
+export function shuffleStudent(
+  c: ClassRoom,
+  s: Student,
+  patch: (p: Partial<Student>) => void,
+  notify: (msg: string) => void,
+) {
+  const now = generateComment(c, s).text;
+  for (let step = 1; step <= 6; step++) {
+    if (generateComment(c, { ...s, seed: s.seed + step }).text !== now) {
+      patch({ seed: s.seed + step });
+      return;
+    }
+  }
+  notify('No other wording fits the character limit. Raise the limit or edit this comment by hand.');
 }

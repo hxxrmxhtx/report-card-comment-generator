@@ -74,6 +74,16 @@ export function oxfordJoin(items: string[]): string {
   return `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`;
 }
 
+/**
+ * Join topic names. Topics that already contain "and" ("growth and decay")
+ * would blur together in a plain list, so the last one is set off with "as well as".
+ */
+export function joinTopics(items: string[]): string {
+  const list = items.filter(Boolean);
+  if (list.length < 2 || !list.some((x) => /\band\b/.test(x))) return oxfordJoin(list);
+  return `${list.slice(0, -1).join(', ')}, as well as ${list[list.length - 1]}`;
+}
+
 /** Choose the right string from a template for this pronoun mode. */
 export function pickTemplate(t: Template, pronoun: Pronoun): string {
   if (typeof t === 'string') return t;
@@ -176,5 +186,7 @@ export function polish(text: string): string {
     .replace(/\s+/g, ' ')
     .replace(/\s+([,.;:!?])/g, '$1')
     .replace(/([.!?])\s*\./g, '$1')
-    .trim();
+    .trim()
+    // Every sentence starts with a capital, even if a name or note was typed in lower case.
+    .replace(/(^|[.!?]\s+)([a-z])/g, (_m, pre: string, ch: string) => pre + ch.toUpperCase());
 }

@@ -12,7 +12,7 @@ import {
   PARTICIPATION_OPTIONS,
 } from '../data/templates';
 import { PRONOUN_LABELS } from '../utils/grammar';
-import { activeTopics, displayName, fullName, generateComment } from '../utils/commentGenerator';
+import { activeTopics, displayName, fullName, generateComment, shuffleStudent } from '../utils/commentGenerator';
 import { newStudent, nextSeed } from '../utils/factories';
 import { parseRoster, type NameOrder } from '../utils/roster';
 import { readFileText } from '../utils/storage';
@@ -139,7 +139,7 @@ export function RosterView({ cls, update, updateStudent, goToTopics }: Props) {
                   <th colSpan={2} className="border-l border-slate-200" />
                 </tr>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
-                  <th className="sticky left-0 z-10 min-w-48 bg-slate-50 px-3 py-2 text-left font-semibold">Student</th>
+                  <th className="sticky left-0 z-10 min-w-36 bg-slate-50 px-3 sm:min-w-48 py-2 text-left font-semibold">Student</th>
                   <th className="px-2 py-2 text-left font-semibold">Pronoun</th>
                   {topics.map((t, i) => (
                     <th key={t.id} title={t.name} className={cx('max-w-28 px-1.5 py-2 align-bottom font-medium leading-tight', i === 0 && 'border-l border-slate-200')}>
@@ -305,6 +305,8 @@ function Legend({ showSkills }: { showSkills: boolean }) {
 function StudentDetail({ cls, s, patch, onDone }: { cls: ClassRoom; s: Student; patch: (p: Partial<Student>) => void; onDone: () => void }) {
   const gen = useMemo(() => generateComment(cls, s), [cls, s]);
   const [editing, setEditing] = useState(false);
+  const toast = useToast();
+  const shuffle = () => shuffleStudent(cls, s, patch, toast);
   const text = s.editedComment ?? gen.text;
   const len = gen.empty && s.editedComment === null ? 0 : text.length;
   const over = cls.charLimit ? len > cls.charLimit : false;
@@ -413,7 +415,7 @@ function StudentDetail({ cls, s, patch, onDone }: { cls: ClassRoom; s: Student; 
           <p className="mt-1.5 text-xs text-violet-700">Edited by hand: changes to levels, tone, or ending won't update this comment until you reset it.</p>
         )}
         <div className="mt-3 flex flex-wrap justify-end gap-2">
-          <Button size="sm" variant="ghost" onClick={() => patch({ seed: s.seed + 1 })} disabled={s.editedComment !== null || gen.empty} title="Try different wording">
+          <Button size="sm" variant="ghost" onClick={() => shuffle()} disabled={s.editedComment !== null || gen.empty} title="Try different wording">
             <Shuffle size={14} /> Shuffle wording
           </Button>
           {s.editedComment !== null ? (
@@ -445,6 +447,9 @@ function ApeRow({ label, children }: { label: string; children: React.ReactNode 
 
 /* ---------------- Add students ---------------- */
 
+/** "maya" → "Maya", "o'brien-smith" → "O'Brien-Smith"; names with any capitals are kept as typed. */
+const fixCase = (n: string) => (n && n === n.toLowerCase() ? n.replace(/(^|[\s'\-])([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase()) : n);
+
 function AddStudents({ cls, update }: { cls: ClassRoom; update: (fn: (c: ClassRoom) => ClassRoom) => void }) {
   const toast = useToast();
   const [text, setText] = useState('');
@@ -460,7 +465,7 @@ function AddStudents({ cls, update }: { cls: ClassRoom; update: (fn: (c: ClassRo
     }
     update((c) => {
       let seed = nextSeed(c);
-      const students = parsed.map((p) => newStudent({ firstName: p.firstName, lastName: p.lastName, pronoun: p.pronoun ?? 'name' }, seed++));
+      const students = parsed.map((p) => newStudent({ firstName: fixCase(p.firstName), lastName: fixCase(p.lastName), preferredName: p.preferredName ?? '', pronoun: p.pronoun ?? 'name' }, seed++));
       return { ...c, students: [...c.students, ...students] };
     });
     toast(`Added ${parsed.length} student${parsed.length === 1 ? '' : 's'}`);

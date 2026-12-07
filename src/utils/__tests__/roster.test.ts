@@ -27,4 +27,17 @@ describe('parseRoster', () => {
   it('respects First, Last order when chosen', () => {
     expect(parseRoster('Maya, Chen', 'first-last')[0]).toEqual({ firstName: 'Maya', lastName: 'Chen', pronoun: null });
   });
+  it('handles school exports with extra columns and a BOM', () => {
+    const csv = '\uFEFFLast Name,First Name,Student Number,Preferred Name,Gender\nNguyen,Linh,1001,,F\nSmith,Johnathan,1002,Jo,M\n';
+    expect(parseRoster(csv)).toEqual([
+      { firstName: 'Linh', lastName: 'Nguyen', pronoun: 'she' },
+      { firstName: 'Johnathan', lastName: 'Smith', pronoun: 'he', preferredName: 'Jo' },
+    ]);
+  });
+  it('skips a single Name title and keeps commas inside lines', () => {
+    expect(parseRoster("Name\nMaya Chen\nO'Brien, Liam, M")).toEqual([
+      { firstName: 'Maya', lastName: 'Chen', pronoun: null },
+      { firstName: 'Liam', lastName: "O'Brien", pronoun: 'he' },
+    ]);
+  });
 });
