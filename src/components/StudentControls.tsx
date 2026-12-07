@@ -16,10 +16,10 @@ export function EndingToneDropdowns({
 }) {
   const classClosing = CLOSINGS.find((c) => c.id === cls.defaultClosing)?.label ?? '';
   const classTone = TONES.find((t) => t.id === cls.defaultTone)?.label ?? '';
-  const sel = compact ? 'py-1 text-xs' : 'w-full';
+  const sel = compact ? 'max-w-full py-1 text-xs' : 'w-full';
   return (
-    <div className={compact ? 'flex flex-wrap items-center gap-2' : 'grid gap-3 sm:grid-cols-2'}>
-      <label className="flex flex-col gap-1">
+    <div className={compact ? 'flex min-w-0 max-w-full flex-wrap items-center gap-2' : 'grid gap-3 sm:grid-cols-2'}>
+      <label className="flex min-w-0 max-w-full flex-col gap-1">
         <span className="text-xs font-medium text-slate-500">Ending</span>
         <Select
           className={sel}
@@ -29,7 +29,7 @@ export function EndingToneDropdowns({
           options={[{ value: 'default', label: `Class default (${classClosing})` }, ...CLOSINGS.map((c) => ({ value: c.id, label: c.label }))]}
         />
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex min-w-0 max-w-full flex-col gap-1">
         <span className="text-xs font-medium text-slate-500">Tone</span>
         <Select
           className={sel}

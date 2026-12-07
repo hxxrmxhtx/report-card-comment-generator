@@ -70,7 +70,7 @@ export function CommentsView({ cls, update, updateStudent, goToRoster }: Props) 
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-0 z-20 -mx-1 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+      <div className="sticky top-0 z-20 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={() => {
@@ -80,13 +80,13 @@ export function CommentsView({ cls, update, updateStudent, goToRoster }: Props) 
           >
             <Shuffle size={16} /> Shuffle all
           </Button>
-          <div className="flex items-center">
-            <Button className="rounded-r-none" onClick={copyAll}>
+          <div className="flex min-w-0 max-w-full items-center">
+            <Button className="shrink-0 rounded-r-none" onClick={copyAll}>
               <ClipboardCopy size={16} /> Copy all
             </Button>
             <Select
               label="Copy format"
-              className="-ml-px rounded-l-none py-2"
+              className="-ml-px min-w-0 rounded-l-none py-2"
               value={format}
               onChange={setFormat}
               options={[
