@@ -1,7 +1,7 @@
 import { oxfordJoin, type Template } from '../grammar';
 import type { Pronoun } from '../../types';
 import {
-  ACHIEVEMENT, ATTENDANCE, CLOSING_TEXT, ENGAGEMENT, LEARNING_SKILLS, LS_NEXT, LS_STRENGTHS, OPENING, PARTICIPATION,
+  ACHIEVEMENT, ATTENDANCE, CLOSING_TEXT, STRETCH, ENGAGEMENT, LEARNING_SKILLS, LS_NEXT, LS_STRENGTHS, OPENING, PARTICIPATION,
 } from '../../data/templates';
 
 export const PRONOUN_WORDS = /\b(she|he|her|hers|him|his|herself|himself|they|them|their|theirs|themselves)\b/i;
@@ -13,7 +13,7 @@ function collectVerbPairs(): Array<[string, string]> {
     for (const m of s.matchAll(/\{v:([^|{}]+)\|([^|{}]+)\}/g)) seen.set(m[1], m[2]);
   };
   allTemplateStrings().forEach(({ text }) => scan(text));
-  LEARNING_SKILLS.forEach((l) => [l.E, l.G].forEach(scan));
+  LEARNING_SKILLS.forEach((l) => [...l.E, ...l.G].forEach(scan));
   return [...seen.entries()];
 }
 
@@ -32,6 +32,7 @@ export function allTemplates(): Array<{ where: string; t: Template }> {
   walk(PARTICIPATION, 'PARTICIPATION');
   walk(ENGAGEMENT, 'ENGAGEMENT');
   walk(CLOSING_TEXT, 'CLOSING_TEXT');
+  walk(STRETCH, 'STRETCH');
   return out;
 }
 
@@ -49,9 +50,9 @@ export const VARS = {
   list: 'domain and range, persuasive writing, and lab safety',
   area: 'these areas',
   Area: 'These areas',
-  strengths: oxfordJoin(LEARNING_SKILLS.map((l) => l.E)),
+  strengths: oxfordJoin(LEARNING_SKILLS.map((l) => l.E[0])),
   skills: 'organization and collaboration',
-  nexts: oxfordJoin(LEARNING_SKILLS.map((l) => l.S)),
+  nexts: oxfordJoin(LEARNING_SKILLS.flatMap((l) => [...l.S, ...l.N])),
 };
 
 const VERBS = collectVerbPairs();
@@ -65,7 +66,7 @@ export function agreementError(text: string, pronoun: Pronoun, name: string): st
   for (let i = 0; i < words.length - 1; i++) {
     if (!subjects.includes(words[i])) continue;
     // "see Maya complete", "help them stay": a bare infinitive is correct here
-    if (i > 0 && /^(see|watch|hear|help|let|make|to|for)$/i.test(words[i - 1])) continue;
+    if (i > 0 && /^(see|watch|hear|help|helped|helps|let|make|to|for|that)$/i.test(words[i - 1])) continue;
     let j = i + 1;
     if (/ly$/.test(words[j]) && j + 1 < words.length) j++; // skip one adverb ("consistently", "truly")
     const verb = words[j];

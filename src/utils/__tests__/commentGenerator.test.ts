@@ -40,6 +40,7 @@ const cls = (over: Partial<ClassRoom> = {}): ClassRoom => ({
   defaultTone: 'professional',
   defaultClosing: 'ahead',
   charLimit: null,
+  limitUnit: 'chars',
   autoFit: true,
   includeTopicSummary: true,
   useLearningSkills: true,
@@ -101,9 +102,11 @@ describe('generateComment', () => {
   it('groups topics by band with an Oxford comma', () => {
     const r = generateComment(
       cls({ includeTopicSummary: false, defaultTone: 'direct' }),
-      student({ levels: { t1: '4', t2: 'M', t3: '4' }, closing: 'none', seed: 4 }),
+      student({ levels: { t1: '4', t2: 'M', t3: '4' }, closing: 'none', seed: 6 }),
     );
-    expect(r.text).toBe('Jordan is strong in solving equations, persuasive writing, and lab safety.');
+    expect(r.text).toMatch(/^Jordan is strong in solving equations, persuasive writing, and lab safety\. /);
+    // a strong student still gets a next step
+    expect(r.text).toMatch(/next step|should|extend|challenge/i);
   });
 
   it('gives different wording to students with identical levels and different seeds', () => {
@@ -142,6 +145,14 @@ describe('generateComment', () => {
       }
       // Only a comment squeezed right up against a tight limit may have no other wording.
       expect(unchanged, `limit ${limit}`).toBeLessThanOrEqual(limit && limit <= 500 ? 1 : 0);
+    }
+  });
+
+  it('fits a word limit as well as a character limit', () => {
+    const s = student({ levels: { t1: '4', t2: '3', t3: '2', t4: '1' }, skills: { resp: 'E', org: 'E', col: 'N', ini: 'S' }, attendance: 'occasional', participation: 'active' });
+    for (const words of [150, 100, 70]) {
+      const r = generateComment(cls({ charLimit: words, limitUnit: 'words', includeTopicSummary: true }), s, { strict: true });
+      expect(r.text.trim().split(/\s+/).length, `${words}: ${r.text}`).toBeLessThanOrEqual(words);
     }
   });
 

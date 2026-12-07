@@ -18,6 +18,7 @@ import { parseRoster, type NameOrder } from '../utils/roster';
 import { readFileText } from '../utils/storage';
 import { focusCell, LevelCell } from './LevelCell';
 import { EndingToneDropdowns } from './StudentControls';
+import { isNear, isOver, lengthLabel } from '../utils/length';
 import { Button, Card, cx, IconButton, inputCls, LEVEL_STYLE, LS_STYLE, PillGroup, SectionTitle, Select, useToast } from './ui';
 
 interface Props {
@@ -308,9 +309,9 @@ function StudentDetail({ cls, s, patch, onDone }: { cls: ClassRoom; s: Student; 
   const toast = useToast();
   const shuffle = () => shuffleStudent(cls, s, patch, toast);
   const text = s.editedComment ?? gen.text;
-  const len = gen.empty && s.editedComment === null ? 0 : text.length;
-  const over = cls.charLimit ? len > cls.charLimit : false;
-  const near = cls.charLimit ? !over && !(gen.shortened && s.editedComment === null) && len > cls.charLimit * 0.9 : false;
+  const shown = gen.empty && s.editedComment === null ? '' : text;
+  const over = isOver(cls, shown);
+  const near = isNear(cls, shown) && !(gen.shortened && s.editedComment === null);
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -386,8 +387,7 @@ function StudentDetail({ cls, s, patch, onDone }: { cls: ClassRoom; s: Student; 
             {s.editedComment !== null && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700">Edited</span>}
             {s.editedComment === null && gen.shortened && <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700">Shortened to fit</span>}
             <span className={cx('text-xs tabular-nums', over ? 'font-semibold text-rose-600' : near ? 'font-semibold text-amber-600' : 'text-slate-500')}>
-              {len}
-              {cls.charLimit ? ` / ${cls.charLimit}` : ''} characters
+              {lengthLabel(cls, shown)}
             </span>
           </div>
         </div>

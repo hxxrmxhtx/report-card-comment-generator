@@ -11,8 +11,10 @@ import {
   LS_STRENGTHS,
   OPENING,
   PARTICIPATION,
+  STRETCH,
   type Band,
 } from '../data/templates';
+import { measure } from './length';
 import { createContext, joinTopics, oxfordJoin, polish, render, sanitizeText, tidySentence, type Template } from './grammar';
 
 export interface GeneratedComment {
@@ -38,6 +40,7 @@ const OFFSET = {
   participation: 8,
   engagement: 9,
   closing: 10,
+  stretch: 11,
 } as const;
 
 export const MAX_STRENGTHS = 3;
@@ -68,8 +71,8 @@ export interface GenerateOptions {
 }
 
 /** Parts of a comment, in the order they switch to concise wording when squeezing. */
-type Part = 'engagement' | 'participation' | 'attendance' | 'closing' | 'lsNext' | 'lsStrength' | 'opening' | Band;
-const CONCISE_ORDER: Part[] = ['engagement', 'participation', 'attendance', 'closing', 'lsNext', 'lsStrength', 'support', 'developing', 'solid', 'strong'];
+type Part = 'engagement' | 'participation' | 'attendance' | 'closing' | 'stretch' | 'lsNext' | 'lsStrength' | 'opening' | Band;
+const CONCISE_ORDER: Part[] = ['engagement', 'participation', 'attendance', 'closing', 'stretch', 'lsNext', 'lsStrength', 'support', 'developing', 'solid', 'strong'];
 
 /** How hard to squeeze a comment. Each step keeps everything the teacher must say. */
 interface Plan {
@@ -83,10 +86,12 @@ interface Plan {
   /** How many parts (from CONCISE_ORDER) use concise wording. */
   concise: number;
   closing: boolean;
+  /** Include a stretch next step for students with no weaker area. */
+  stretch: boolean;
   positiveApe: boolean;
 }
 
-const FULL: Plan = { shortest: 0, opening: true, maxStrengths: MAX_STRENGTHS, maxNexts: MAX_NEXT_STEPS, concise: 0, closing: true, positiveApe: true };
+const FULL: Plan = { shortest: 0, opening: true, maxStrengths: MAX_STRENGTHS, maxNexts: MAX_NEXT_STEPS, concise: 0, closing: true, stretch: true, positiveApe: true };
 
 /**
  * Ways to shorten an over-limit comment, gentlest first: shortest wording in the
@@ -103,19 +108,20 @@ const LEVELS_OF_SQUEEZE: Partial<Plan>[] = [
   base,
   ...CONCISE_ORDER.map((_, i) => ({ ...base, concise: i + 1 })),
   { ...base, concise: CONCISE_ORDER.length, closing: false },
-  { ...base, concise: CONCISE_ORDER.length, closing: false, maxStrengths: 0 },
-  { ...base, concise: CONCISE_ORDER.length, closing: false, maxStrengths: 0, positiveApe: false },
+  { ...base, concise: CONCISE_ORDER.length, closing: false, stretch: false },
+  { ...base, concise: CONCISE_ORDER.length, closing: false, stretch: false, maxStrengths: 0 },
+  { ...base, concise: CONCISE_ORDER.length, closing: false, stretch: false, maxStrengths: 0, positiveApe: false },
 ];
 /**
  * Each level is tried with the student's own (shuffleable) wording first, then
  * a seeded pick between the two shortest variants, then the very shortest, so
  * Shuffle still changes the wording of comments that were shortened to fit.
  */
-const MIXES = 12;
+const MIXES = 13;
 
 /** A seed-dependent order of the 11 comment parts, so each shuffle tries a different part first. */
 function partOrder(seed: number): number[] {
-  const order = Array.from({ length: 11 }, (_, i) => i);
+  const order = Array.from({ length: 12 }, (_, i) => i);
   let x = (seed * 2654435761 + 12345) >>> 0;
   for (let i = order.length - 1; i > 0; i--) {
     x = (x * 1664525 + 1013904223) >>> 0;
@@ -140,7 +146,7 @@ const SQUEEZE: Partial<Plan>[] = [
  */
 const cache = new WeakMap<Student, { sig: string; result: GeneratedComment }>();
 const classSig = (c: ClassRoom) =>
-  JSON.stringify([c.topics, c.defaultTone, c.defaultClosing, c.charLimit, c.autoFit, c.includeTopicSummary, c.useLearningSkills]);
+  JSON.stringify([c.topics, c.defaultTone, c.defaultClosing, c.charLimit, c.limitUnit, c.autoFit, c.includeTopicSummary, c.useLearningSkills]);
 
 export function generateComment(c: ClassRoom, s: Student, opts: GenerateOptions = {}): GeneratedComment {
   if (opts.strict || opts.ignoreLimit) return generateUncached(c, s, opts);
@@ -155,11 +161,11 @@ export function generateComment(c: ClassRoom, s: Student, opts: GenerateOptions 
 function generateUncached(c: ClassRoom, s: Student, opts: GenerateOptions): GeneratedComment {
   const first = build(c, s, FULL, opts);
   const limit = c.charLimit;
-  if (opts.ignoreLimit || !limit || !c.autoFit || first.empty || first.text.length <= limit) return first;
+  if (opts.ignoreLimit || !limit || !c.autoFit || first.empty || measure(first.text, c.limitUnit) <= limit) return first;
   let last = first;
   for (const step of SQUEEZE) {
     last = build(c, s, { ...FULL, ...step }, opts);
-    if (last.text.length <= limit) break;
+    if (measure(last.text, c.limitUnit) <= limit) break;
   }
   return { ...last, shortened: true };
 }
@@ -191,7 +197,7 @@ function build(c: ClassRoom, s: Student, plan: Plan, opts: GenerateOptions): Gen
     if (mix === 0) return pick(byLength.slice(0, 2), seed, offset).t;
     // Vary one sentence that is actually in this comment (counted in order).
     const call = callNo++;
-    return partOrder(seed)[(mix - 1) % 11] === call ? byLength[1].t : byLength[0].t;
+    return partOrder(seed)[(mix - 1) % 12] === call ? byLength[1].t : byLength[0].t;
   };
   const sayPick = (arr: Template[], offset: number, vars: Record<string, string> = {}) => say(choose(arr, offset, vars), vars);
 
@@ -222,7 +228,8 @@ function build(c: ClassRoom, s: Student, plan: Plan, opts: GenerateOptions): Gen
   // Keep comments readable: mention the top 3 strengths (E before G) and the
   // 2 most important next steps (N before S).
   const strengthSkills = [...strengthsE, ...strengthsG].slice(0, plan.maxStrengths);
-  const strengths = strengthSkills.map((l) => (s.skills[l.id] === 'E' ? l.E : l.G));
+  // Each skill has several wordings; the student's seed picks one.
+  const strengths = strengthSkills.map((l, i) => pick(s.skills[l.id] === 'E' ? l.E : l.G, seed, OFFSET.lsStrength + i));
   const strengthNouns = strengthSkills.map((l) => l.noun);
   const nexts = [...nextN, ...nextS].slice(0, plan.maxNexts);
 
@@ -268,9 +275,14 @@ function build(c: ClassRoom, s: Student, plan: Plan, opts: GenerateOptions): Gen
     });
   }
   if (nexts.length) {
-    const phrases = T('lsNext') === 'concise' ? nexts.map((l) => l.short) : nexts.map((l) => (s.skills[l.id] === 'N' ? l.N : l.S));
+    const phrases = T('lsNext') === 'concise' ? nexts.map((l) => l.short) : nexts.map((l, i) => pick(s.skills[l.id] === 'N' ? l.N : l.S, seed, OFFSET.lsNext + i));
     sayPick(LS_NEXT[T('lsNext')], OFFSET.lsNext, { nexts: oxfordJoin(phrases) });
   }
+
+  // Every comment should name a next step. Students with no weaker topic and
+  // no learning-skill next step get a "stretch" next step instead.
+  const hasWeaker = groups.developing.length > 0 || groups.support.length > 0;
+  if (plan.stretch && hasLevels && !hasWeaker && nexts.length === 0) sayPick(STRETCH[T('stretch')], OFFSET.stretch);
 
   // ---- Attendance, participation & engagement -----------------------
   // When squeezing hard, positive notes go before concerns do.

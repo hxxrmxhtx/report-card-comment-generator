@@ -80,6 +80,16 @@ The tests (`npm test`) render **every template** in all four pronoun modes and t
 
 To add wording, add another string to the right array in `src/data/templates.ts` and run `npm test`.
 
+### How comments are written (research-based)
+
+The wording follows Ontario's *Growing Success* policy and published board and department guides on report card comments:
+
+- Strengths come first. Every need is paired with a specific next step, and students with no weaker area still get a "stretch" next step.
+- Plain, parent-friendly language in the third person. There's no jargon and no curriculum summary; the opening sentence that lists topics is optional and off by default.
+- No absolutes ("always", "never", "best"), no cheering ("Well done!"), and no predictions ("will"). The wording prefers "can", "could", "would benefit from", "is encouraged to", and "it is recommended that".
+- Achievement wording lines up with the Ontario levels: Level 4 and M exceed expectations, Level 3 meets them, Level 2 approaches them, and Level 1 and R fall below.
+- The library holds 400+ sentence patterns across four tones, plus several wordings for each learning skill. Tests enforce every rule above.
+
 ### Voice and subjects
 
 - Comments are written in a neutral **third-person** voice. They never say "I", "we", "our", or "you", and they never speak to the student or parent directly. A test enforces this for every template.
@@ -96,7 +106,7 @@ To add wording, add another string to the right array in `src/data/templates.ts`
 6. The teacher's personal note, with punctuation fixed automatically.
 7. The closing sentence.
 
-**Character limit.** When a class has a character limit and *Shorten to fit* is on (the default), an over-limit comment is shortened step by step, gentlest first:
+**Length limit.** A class can set a limit in **characters** (500–1500) or **words** (100–300), or a custom number. When it has a limit and *Shorten to fit* is on (the default), an over-limit comment is shortened step by step, gentlest first:
 
 1. Shortest wording in the chosen tone.
 2. No opening sentence.

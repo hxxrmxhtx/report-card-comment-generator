@@ -14,7 +14,11 @@ interface Props {
   update: (fn: (c: ClassRoom) => ClassRoom) => void;
 }
 
-const LIMITS = ['', '500', '750', '1000', '1500', 'custom'] as const;
+const LIMITS = {
+  chars: ['', '500', '750', '1000', '1500', 'custom'],
+  words: ['', '100', '150', '200', '250', '300', 'custom'],
+} as const;
+const DEFAULT_LIMIT = { chars: 1000, words: 150 } as const;
 
 export function TopicsView({ cls, classes, update }: Props) {
   const toast = useToast();
@@ -24,7 +28,7 @@ export function TopicsView({ cls, classes, update }: Props) {
   const [pending, setPending] = useState<{ topics: TopicFileEntry[]; source: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [customLimit, setCustomLimit] = useState(
-    cls.charLimit && !['500', '750', '1000', '1500'].includes(String(cls.charLimit)),
+    Boolean(cls.charLimit && !(LIMITS[cls.limitUnit] as readonly string[]).includes(String(cls.charLimit))),
   );
 
   const setTopics = (fn: (t: Topic[]) => Topic[]) => update((c) => ({ ...c, topics: fn(c.topics) }));
@@ -323,31 +327,53 @@ export function TopicsView({ cls, classes, update }: Props) {
           </label>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700" htmlFor="limit">
-              Character limit
-            </label>
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <label className="text-sm font-medium text-slate-700" htmlFor="limit">
+                Length limit
+              </label>
+              <div className="inline-flex rounded-lg border border-slate-300 p-0.5 text-xs" role="group" aria-label="Measure length in">
+                {(['chars', 'words'] as const).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    aria-pressed={cls.limitUnit === u}
+                    onClick={() => {
+                      if (cls.limitUnit === u) return;
+                      setCustomLimit(false);
+                      update((c) => ({ ...c, limitUnit: u, charLimit: c.charLimit ? DEFAULT_LIMIT[u] : null }));
+                    }}
+                    className={cx('rounded-md px-2.5 py-1', cls.limitUnit === u ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100')}
+                  >
+                    {u === 'chars' ? 'Characters' : 'Words'}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex gap-2">
               <Select
                 id="limit"
-                className="flex-1"
+                className="min-w-0 flex-1"
                 value={limitValue}
                 onChange={(v) => {
                   if (v === 'custom') {
                     setCustomLimit(true);
-                    if (!cls.charLimit) update((c) => ({ ...c, charLimit: 800 }));
+                    if (!cls.charLimit) update((c) => ({ ...c, charLimit: DEFAULT_LIMIT[c.limitUnit] }));
                   } else {
                     setCustomLimit(false);
                     update((c) => ({ ...c, charLimit: v ? Number(v) : null }));
                   }
                 }}
-                options={LIMITS.map((l) => ({ value: l, label: l === '' ? 'Off' : l === 'custom' ? 'Custom…' : `${l} characters` }))}
+                options={LIMITS[cls.limitUnit].map((l) => ({
+                  value: l,
+                  label: l === '' ? 'Off' : l === 'custom' ? 'Custom…' : `${l} ${cls.limitUnit === 'words' ? 'words' : 'characters'}`,
+                }))}
               />
               {customLimit && (
                 <input
                   type="number"
-                  min={50}
-                  step={10}
-                  aria-label="Custom character limit"
+                  min={1}
+                  step={cls.limitUnit === 'words' ? 5 : 10}
+                  aria-label={`Custom limit in ${cls.limitUnit === 'words' ? 'words' : 'characters'}`}
                   className={cx(inputCls, 'w-28')}
                   value={cls.charLimit ?? ''}
                   onChange={(e) => update((c) => ({ ...c, charLimit: e.target.value ? Math.max(1, Math.floor(Number(e.target.value)) || 1) : null }))}
@@ -362,14 +388,14 @@ export function TopicsView({ cls, classes, update }: Props) {
                 <div>
                   <p className="text-sm font-medium text-slate-700">Shorten to fit</p>
                   <p className="text-xs text-slate-500">
-                    Keep every comment under {cls.charLimit} characters by using shorter wording and fewer extra details. Topics, concerns, and your notes are
-                    always kept.
+                    Keep every comment under {cls.charLimit} {cls.limitUnit === 'words' ? 'words' : 'characters'} by using shorter wording and fewer extra
+                    details. Topics, concerns, next steps, and your notes are always kept. You can still edit any comment freely, even past the limit.
                   </p>
                 </div>
                 <Toggle checked={cls.autoFit} label="Shorten to fit" onChange={(v) => update((c) => ({ ...c, autoFit: v }))} />
               </div>
             ) : (
-              <p className="mt-1 text-xs text-slate-500">Set a limit to keep comments short enough for your report card software.</p>
+              <p className="mt-1 text-xs text-slate-500">Optional. Set a character or word limit to keep comments short enough for your report card.</p>
             )}
           </div>
 

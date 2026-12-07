@@ -3,6 +3,7 @@ export type Level = 'M' | '4' | '3' | '2' | '1' | 'R';
 export type LSLevel = 'E' | 'G' | 'S' | 'N';
 export type Tone = 'professional' | 'warm' | 'direct' | 'concise';
 export type ClosingKey = 'ahead' | 'keepup' | 'growth' | 'help' | 'pleasure' | 'none';
+export type LimitUnit = 'chars' | 'words';
 export type LearningSkillId = 'resp' | 'org' | 'ind' | 'col' | 'ini' | 'sr';
 
 export type AttendanceKey = 'consistent' | 'occasional' | 'frequent';
@@ -43,7 +44,9 @@ export interface ClassRoom {
   students: Student[];
   defaultTone: Tone;
   defaultClosing: ClosingKey;
+  /** Length limit for comments, measured in limitUnit. */
   charLimit: number | null;
+  limitUnit: LimitUnit;
   /** Shorten comments automatically to fit charLimit. */
   autoFit: boolean;
   includeTopicSummary: boolean;

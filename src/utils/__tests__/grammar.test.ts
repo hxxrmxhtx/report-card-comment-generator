@@ -82,6 +82,8 @@ describe('template library', () => {
           expect(out.charAt(0), where).toMatch(/[A-Z]/);
           expect(out, where).toMatch(/[.!?]$/);
           if (pronoun === 'name') expect(out, where).not.toMatch(PRONOUN_WORDS);
+          // Style rules from report card writing guides: no absolutes, no cheering, no predictions.
+          expect(out, where).not.toMatch(/\b(always|never|best|will)\b|!/i);
           // Comments are written in the third person: never "I", "we", or "you".
           expect(out, where).not.toMatch(/\bI\b|\bI'(m|ve|d|ll)\b|\b(me|my|mine|we|we've|we're|our|ours|us|you|your|yours)\b/i);
           expect(agreementError(out, pronoun, 'Maya'), `${where}: ${out}`).toBeNull();

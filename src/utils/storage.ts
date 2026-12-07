@@ -90,6 +90,7 @@ function cleanClass(raw: unknown): ClassRoom | null {
     defaultTone: oneOf(raw.defaultTone, TONES, 'professional'),
     defaultClosing: oneOf(raw.defaultClosing, CLOSINGS, 'ahead'),
     charLimit: limit,
+    limitUnit: raw.limitUnit === 'words' ? 'words' : 'chars',
     autoFit: raw.autoFit !== false,
     includeTopicSummary: raw.includeTopicSummary !== false,
     useLearningSkills: raw.useLearningSkills !== false,

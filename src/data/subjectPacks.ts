@@ -52,13 +52,13 @@ export const SUBJECT_PACKS: SubjectPack[] = [
     id: 'hpe',
     label: 'Health & Physical Education',
     group: 'Elementary',
-    topics: ['active living', 'movement skills', 'teamwork and fair play', 'healthy living', 'safety'],
+    topics: ['active living', 'movement competence', 'teamwork and fair play', 'healthy living', 'safety'],
   },
   {
     id: 'fsl',
     label: 'French as a Second Language',
     group: 'Elementary',
-    topics: ['listening in French', 'speaking in French', 'reading in French', 'writing in French', 'vocabulary'],
+    topics: ['listening', 'speaking', 'reading', 'writing', 'vocabulary and grammar'],
   },
   {
     id: 'english-sec',
@@ -76,7 +76,7 @@ export const SUBJECT_PACKS: SubjectPack[] = [
     id: 'science-sec',
     label: 'Science',
     group: 'Secondary',
-    topics: ['scientific investigation', 'lab skills and safety', 'chemistry', 'biology', 'physics', 'communicating results'],
+    topics: ['scientific investigation', 'lab safety and technique', 'chemistry', 'biology', 'physics', 'communicating results'],
   },
   {
     id: 'history-sec',

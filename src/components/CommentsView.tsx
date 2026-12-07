@@ -5,6 +5,7 @@ import { TONES } from '../data/templates';
 import { PRONOUN_LABELS } from '../utils/grammar';
 import { finalComment, fullName, generateComment, resolveTone, shuffleStudent } from '../utils/commentGenerator';
 import { EndingToneDropdowns } from './StudentControls';
+import { isNear, isOver, lengthLabel, measure, unitWord } from '../utils/length';
 import { Button, Card, copyToClipboard, cx, inputCls, Select, useToast } from './ui';
 
 interface Props {
@@ -25,12 +26,12 @@ export function CommentsView({ cls, update, updateStudent, goToRoster }: Props) 
     () => cls.students.map((s) => ({ s, gen: generateComment(cls, s), text: finalComment(cls, s) })),
     [cls],
   );
-  const overCount = cls.charLimit ? rows.filter((r) => r.text.length > cls.charLimit!).length : 0;
+  const overCount = rows.filter((r) => isOver(cls, r.text)).length;
   const emptyCount = rows.filter((r) => !r.text).length;
   const editedCount = rows.filter((r) => r.s.editedComment !== null).length;
 
   const shown = rows.filter((r) =>
-    filter === 'over' ? cls.charLimit && r.text.length > cls.charLimit : filter === 'empty' ? !r.text : filter === 'edited' ? r.s.editedComment !== null : true,
+    filter === 'over' ? isOver(cls, r.text) : filter === 'empty' ? !r.text : filter === 'edited' ? r.s.editedComment !== null : true,
   );
 
   const copyAll = async () => {
@@ -162,9 +163,8 @@ function CommentCard({
   const patch = (p: Partial<Student>) => updateStudent(s.id, (st) => ({ ...st, ...p }));
   const edited = s.editedComment !== null;
   const shuffle = () => shuffleStudent(cls, s, patch, toast);
-  const len = text.length;
-  const over = cls.charLimit ? len > cls.charLimit : false;
-  const near = cls.charLimit ? !over && !(shortened && !edited) && len > cls.charLimit * 0.9 : false;
+  const over = isOver(cls, text);
+  const near = isNear(cls, text) && !(shortened && !edited);
   const toneLabel = TONES.find((t) => t.id === resolveTone(cls, s))?.label;
 
   const copy = async () => {
@@ -205,8 +205,7 @@ function CommentCard({
           )}
           title={over ? 'Over the class character limit' : near ? 'Close to the class character limit' : undefined}
         >
-          {len}
-          {cls.charLimit ? ` / ${cls.charLimit}` : ''} characters
+          {lengthLabel(cls, text)}
         </span>
       </header>
 
@@ -234,7 +233,7 @@ function CommentCard({
       {over && (
         <p className="mt-1.5 text-xs text-rose-700">
           {edited
-            ? 'Your edited text is over the character limit.'
+            ? 'Your edited text is over the limit. You can keep it as is, or trim it to fit your report card.'
             : cls.autoFit
               ? "Still over the limit after shortening. Shorten the personal note, or switch off a topic or two in Topics & Settings."
               : 'Over the character limit. Turn on “Shorten to fit” in Topics & Settings, or edit this comment.'}
@@ -277,17 +276,18 @@ export function PrintView({ cls }: { cls: ClassRoom }) {
     <div className="print-view hidden print:block">
       <h1 className="text-2xl font-bold">{cls.name}</h1>
       <p className="mb-6 text-sm text-slate-600">
-        Report card comments · {date} · {cls.students.length} students{cls.charLimit ? ` · limit ${cls.charLimit} characters` : ''}
+        Report card comments · {date} · {cls.students.length} students{cls.charLimit ? ` · limit ${cls.charLimit} ${unitWord(cls.limitUnit, cls.charLimit)}` : ''}
       </p>
       {cls.students.map((s) => {
         const text = finalComment(cls, s);
-        const over = cls.charLimit ? text.length > cls.charLimit : false;
+        const over = isOver(cls, text);
+        const n = measure(text, cls.limitUnit);
         return (
           <section key={s.id} className="print-item mb-5 border-b border-slate-300 pb-4">
             <div className="mb-1 flex items-baseline justify-between">
               <h2 className="text-base font-bold">{fullName(s)}</h2>
               <span className={cx('text-xs', over ? 'font-bold' : '')}>
-                {text.length} characters{over ? ' (over limit)' : ''}
+                {n} {unitWord(cls.limitUnit, n)}{over ? ' (over limit)' : ''}
               </span>
             </div>
             <p className="text-sm leading-relaxed">{text || '(No comment yet)'}</p>

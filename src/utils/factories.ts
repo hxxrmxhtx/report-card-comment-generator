@@ -40,8 +40,9 @@ export function newClass(name: string): ClassRoom {
     defaultTone: 'professional',
     defaultClosing: 'ahead',
     charLimit: null,
+    limitUnit: 'chars',
     autoFit: true,
-    includeTopicSummary: true,
+    includeTopicSummary: false,
     useLearningSkills: true,
     createdAt: Date.now(),
   };
