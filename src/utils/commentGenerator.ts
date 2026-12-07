@@ -73,7 +73,10 @@ const CONCISE_ORDER: Part[] = ['engagement', 'participation', 'attendance', 'clo
 
 /** How hard to squeeze a comment. Each step keeps everything the teacher must say. */
 interface Plan {
-  shortest: boolean;
+  /** 0 = seeded wording, 1 = one of the two shortest (seeded), 2 = the shortest. */
+  shortest: 0 | 1 | 2;
+  /** Which mix of short variants to try (for shortest = 1). */
+  mix?: number;
   opening: boolean;
   maxStrengths: number;
   maxNexts: number;
@@ -83,7 +86,7 @@ interface Plan {
   positiveApe: boolean;
 }
 
-const FULL: Plan = { shortest: false, opening: true, maxStrengths: MAX_STRENGTHS, maxNexts: MAX_NEXT_STEPS, concise: 0, closing: true, positiveApe: true };
+const FULL: Plan = { shortest: 0, opening: true, maxStrengths: MAX_STRENGTHS, maxNexts: MAX_NEXT_STEPS, concise: 0, closing: true, positiveApe: true };
 
 /**
  * Ways to shorten an over-limit comment, gentlest first: shortest wording in the
@@ -92,17 +95,28 @@ const FULL: Plan = { shortest: false, opening: true, maxStrengths: MAX_STRENGTHS
  * at least one next step and the teacher's note are never removed, and sentences
  * are never cut off part-way.
  */
-const base = { shortest: true, opening: false, maxStrengths: 1, maxNexts: 1 };
-const SQUEEZE: Partial<Plan>[] = [
-  { shortest: true },
-  { shortest: true, opening: false },
-  { shortest: true, opening: false, maxStrengths: 2, maxNexts: 1 },
+const base = { opening: false, maxStrengths: 1, maxNexts: 1 };
+const LEVELS_OF_SQUEEZE: Partial<Plan>[] = [
+  {},
+  { opening: false },
+  { opening: false, maxStrengths: 2, maxNexts: 1 },
   base,
   ...CONCISE_ORDER.map((_, i) => ({ ...base, concise: i + 1 })),
   { ...base, concise: CONCISE_ORDER.length, closing: false },
   { ...base, concise: CONCISE_ORDER.length, closing: false, maxStrengths: 0 },
   { ...base, concise: CONCISE_ORDER.length, closing: false, maxStrengths: 0, positiveApe: false },
 ];
+/**
+ * Each level is tried with the student's own (shuffleable) wording first, then
+ * a seeded pick between the two shortest variants, then the very shortest, so
+ * Shuffle still changes the wording of comments that were shortened to fit.
+ */
+const MIXES = 6;
+const SQUEEZE: Partial<Plan>[] = LEVELS_OF_SQUEEZE.flatMap((l, i) => [
+  ...(i > 0 ? [{ ...l, shortest: 0 as const }] : []),
+  ...Array.from({ length: MIXES }, (_, mix) => ({ ...l, shortest: 1 as const, mix })),
+  { ...l, shortest: 2 as const },
+]);
 
 export function generateComment(c: ClassRoom, s: Student, opts: GenerateOptions = {}): GeneratedComment {
   const first = build(c, s, FULL, opts);
@@ -129,17 +143,16 @@ function build(c: ClassRoom, s: Student, plan: Plan, opts: GenerateOptions): Gen
   const say = (t: Template, vars: Record<string, string> = {}) => out.push(render(t, ctx, vars));
   /** Pick a variant: the seeded one normally, or the shortest when squeezing. */
   const choose = (arr: Template[], offset: number, vars: Record<string, string> = {}): Template => {
-    if (!plan.shortest) return pick(arr, seed, offset);
-    let best = arr[0];
-    let bestLen = Infinity;
-    for (const t of arr) {
-      const len = render(t, { ...ctx }, vars).length;
-      if (len < bestLen) {
-        best = t;
-        bestLen = len;
-      }
-    }
-    return best;
+    if (plan.shortest === 0) return pick(arr, seed, offset);
+    const byLength = arr
+      .map((t, i) => ({ t, i, len: render(t, { ...ctx }, vars).length }))
+      .sort((a, b) => a.len - b.len || a.i - b.i);
+    if (plan.shortest === 2 || byLength.length < 2) return byLength[0].t;
+    // Each mix lets a different subset of parts use their second-shortest
+    // variant, chosen by the seed, so shuffling still varies tight comments.
+    const mix = plan.mix ?? 0;
+    const useSeed = mix === 0 || ((seed + offset * 3 + mix) % 2 === 0 && mix % 2 === 1) || ((offset + mix) % 3 === 0 && mix % 2 === 0);
+    return useSeed ? pick(byLength.slice(0, 2), seed, offset).t : byLength[0].t;
   };
   const sayPick = (arr: Template[], offset: number, vars: Record<string, string> = {}) => say(choose(arr, offset, vars), vars);
 

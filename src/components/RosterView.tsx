@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, ChevronDown, ChevronRight, Shuffle, Trash2, Upload, UserPlus } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronDown, ChevronRight, Pencil, RotateCcw, Shuffle, Trash2, Upload, UserPlus } from 'lucide-react';
 import type { ClassRoom, LearningSkillId, Level, LSLevel, Pronoun, Student } from '../types';
 import {
   ATTENDANCE_OPTIONS,
@@ -304,6 +304,7 @@ function Legend({ showSkills }: { showSkills: boolean }) {
 
 function StudentDetail({ cls, s, patch, onDone }: { cls: ClassRoom; s: Student; patch: (p: Partial<Student>) => void; onDone: () => void }) {
   const gen = useMemo(() => generateComment(cls, s), [cls, s]);
+  const [editing, setEditing] = useState(false);
   const text = s.editedComment ?? gen.text;
   const len = gen.empty && s.editedComment === null ? 0 : text.length;
   const over = cls.charLimit ? len > cls.charLimit : false;
@@ -388,11 +389,42 @@ function StudentDetail({ cls, s, patch, onDone }: { cls: ClassRoom; s: Student; 
             </span>
           </div>
         </div>
-        <p className={cx('flex-1 whitespace-pre-wrap text-sm leading-relaxed', gen.empty && s.editedComment === null ? 'italic text-slate-400' : 'text-slate-700')}>{text}</p>
+        {editing ? (
+          <textarea
+            autoFocus
+            className={cx(inputCls, 'min-h-40 flex-1 resize-y leading-relaxed')}
+            aria-label={`Edit comment for ${displayName(s)}`}
+            value={s.editedComment ?? gen.text}
+            onChange={(e) => patch({ editedComment: e.target.value })}
+            onBlur={() => setEditing(false)}
+          />
+        ) : gen.empty && s.editedComment === null ? (
+          <p className="flex-1 whitespace-pre-wrap text-sm italic leading-relaxed text-slate-400">{text}</p>
+        ) : (
+          <p
+            className="flex-1 cursor-text whitespace-pre-wrap rounded-lg px-1 py-0.5 text-sm leading-relaxed text-slate-700 hover:bg-slate-50"
+            onClick={() => setEditing(true)}
+            title="Click to edit"
+          >
+            {text}
+          </p>
+        )}
+        {s.editedComment !== null && (
+          <p className="mt-1.5 text-xs text-violet-700">Edited by hand: changes to levels, tone, or ending won't update this comment until you reset it.</p>
+        )}
         <div className="mt-3 flex flex-wrap justify-end gap-2">
-          <Button size="sm" variant="ghost" onClick={() => patch({ seed: s.seed + 1 })} disabled={s.editedComment !== null} title="Try different wording">
+          <Button size="sm" variant="ghost" onClick={() => patch({ seed: s.seed + 1 })} disabled={s.editedComment !== null || gen.empty} title="Try different wording">
             <Shuffle size={14} /> Shuffle wording
           </Button>
+          {s.editedComment !== null ? (
+            <Button size="sm" variant="ghost" onClick={() => { patch({ editedComment: null }); setEditing(false); }}>
+              <RotateCcw size={14} /> Reset to template
+            </Button>
+          ) : (
+            <Button size="sm" variant="ghost" onClick={() => setEditing(true)} disabled={gen.empty}>
+              <Pencil size={14} /> Edit
+            </Button>
+          )}
           <Button size="sm" onClick={onDone}>
             Done
           </Button>

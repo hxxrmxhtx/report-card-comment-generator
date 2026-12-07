@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateComment } from '../commentGenerator';
+import { demoClass } from '../../data/demo';
 import type {
   AttendanceKey,
   ClassRoom,
@@ -127,6 +128,18 @@ describe('generateComment', () => {
           // every topic is still mentioned
           for (const t of ['solving equations', 'persuasive writing', 'lab safety', 'map skills']) expect(fit.text).toContain(t);
         }
+  });
+
+  it('shuffle changes the wording, even for comments shortened to fit', () => {
+    for (const limit of [null, 1000, 600, 500]) {
+      const c = { ...demoClass(), charLimit: limit };
+      for (const s of c.students) {
+        const before = generateComment(c, s);
+        const after = generateComment(c, { ...s, seed: s.seed + 1 });
+        expect(after.text, `${s.firstName} @ ${limit}`).not.toBe(before.text);
+        if (limit) expect(after.text.length).toBeLessThanOrEqual(limit);
+      }
+    }
   });
 
   it('leaves comments alone when auto-fit is off', () => {
